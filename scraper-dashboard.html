@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo — Multi-Source Web Scraper & Analytics Dashboard</title>
+  <style>
+    :root {
+      --bg: #071319; --card: #0e2029; --card2: #132934; --border: rgba(52,211,153,.20);
+      --text: #f1f5f9; --muted: #94a3b8; --green: #34d399; --blue: #38bdf8; --amber: #fbbf24;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background:
+        radial-gradient(820px 420px at 85% 0%, rgba(52,211,153,.14), transparent 60%),
+        radial-gradient(700px 420px at 10% 100%, rgba(56,189,248,.10), transparent 60%),
+        var(--bg);
+      color: var(--text); min-height: 100vh; padding: 28px 34px;
+    }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; }
+    h1 { font-size: 1.55rem; }
+    .sub { color: var(--muted); font-size: .92rem; margin-top: 4px; }
+    .badge { padding: 6px 14px; border-radius: 999px; font-size: .82rem; font-weight: 600;
+      background: rgba(52,211,153,.12); border: 1px solid rgba(52,211,153,.35); color: var(--green); }
+    .btn { padding: 7px 14px; border-radius: 8px; border: 1px solid var(--green); background: rgba(52,211,153,.16); color: var(--green); font-size: .82rem; font-weight: 600; cursor: pointer; }
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
+    .kpi .lbl { color: var(--muted); font-size: .76rem; text-transform: uppercase; letter-spacing: .05em; }
+    .kpi .val { font-size: 1.85rem; font-weight: 700; margin-top: 6px; }
+    .kpi .note { font-size: .78rem; color: var(--green); margin-top: 4px; }
+    .mid { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 20px; margin-bottom: 20px; }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
+    .hd { padding: 13px 18px; background: var(--card2); border-bottom: 1px solid var(--border); font-weight: 600; font-size: .92rem; display: flex; justify-content: space-between; align-items: center; }
+    .bars { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+    .bar-row { display: grid; grid-template-columns: 130px 1fr 48px; align-items: center; gap: 12px; font-size: .84rem; }
+    .track { height: 12px; background: rgba(255,255,255,.08); border-radius: 999px; overflow: hidden; }
+    .fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--green), var(--blue)); }
+    .sources-grid { padding: 14px 18px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .src-card { background: #0a1920; border: 1px solid rgba(255,255,255,.08); border-radius: 10px; padding: 10px 12px; display: flex; justify-content: space-between; font-size: .82rem; }
+    table { width: 100%; border-collapse: collapse; font-size: .84rem; }
+    th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid rgba(255,255,255,.07); }
+    th { color: var(--muted); font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; background: rgba(255,255,255,.02); }
+    .sc { display: inline-block; min-width: 38px; text-align: center; padding: 3px 8px; border-radius: 999px; background: rgba(52,211,153,.16); color: var(--green); font-weight: 700; font-size: .78rem; }
+    .footer-note { margin-top: 14px; color: var(--muted); font-size: .8rem; display: flex; justify-content: space-between; }
+    input.search { background: #09171e; border: 1px solid rgba(255,255,255,.15); color: var(--text); border-radius: 8px; padding: 5px 10px; font-size: .82rem; width: 220px; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div>
+      <h1>Multi-Source Web Scraper &amp; Analytics Dashboard</h1>
+      <p class="sub">Live Python 3.13 Concurrent Pipeline • 7 Public RSS/JSON APIs → Scoring → CSV/JSON/Telegram</p>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <span class="badge">Live Snapshot Data</span>
+      <button class="btn" onclick="exportCsv()">Export CSV</button>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="lbl">Active Sources</div><div class="val" style="color:var(--green)">7/7</div><div class="note">Concurrent ThreadPool</div></div>
+    <div class="kpi"><div class="lbl">Raw Records Fetched</div><div class="val">387</div><div class="note">Deduplicated by ID/URL</div></div>
+    <div class="kpi"><div class="lbl">Matched Tech Leads</div><div class="val" style="color:var(--blue)">119</div><div class="note">Word-boundary NLP filter</div></div>
+    <div class="kpi"><div class="lbl">High-Ticket Flagged</div><div class="val" style="color:var(--amber)">34</div><div class="note">$300+ / Crypto / Retainers</div></div>
+  </div>
+
+  <div class="mid">
+    <section class="panel">
+      <div class="hd"><span>Source Health Monitor</span><span style="color:var(--green); font-size:.78rem;">All OK</span></div>
+      <div class="sources-grid" id="srcGrid"></div>
+    </section>
+    <section class="panel">
+      <div class="hd"><span>Matched Leads by Niche</span><span style="color:var(--muted); font-size:.78rem;">Real snapshot</span></div>
+      <div class="bars" id="nicheBars"></div>
+    </section>
+  </div>
+
+  <section class="panel">
+    <div class="hd">
+      <span>Top Scored Extracted Records</span>
+      <input class="search" id="searchBox" placeholder="Filter by title or platform..." oninput="renderTable()" />
+    </div>
+    <table>
+      <thead><tr><th>Score</th><th>Platform</th><th>Title</th><th>Budget</th><th>Niches</th></tr></thead>
+      <tbody id="rowsBody"></tbody>
+    </table>
+  </section>
+
+  <div class="footer-note">
+    <span>Built by Dmitry Kvon • Live output from monitor.py (Python stdlib, zero external deps)</span>
+    <span>Features: Parallel fetch • Retry-safe • Telegram alerts • CSV/JSON export</span>
+  </div>
+
+  <script>
+    const sources = {"Freelancehunt": 50, "Remotive": 12, "WeWorkRemotely": 25, "FL.ru": 60, "CryptoJobsList": 100, "RemoteOK": 100, "Freelancer.com": 40};
+    const niches = {"bots_python": 36, "web_dev": 63, "ai_automation": 39, "sheets_data": 11};
+    const rows = [{"score": 100, "source": "Freelancehunt", "title": "Инженер по смарт-контрактам (Solidity / DeFi)", "budget": "5000USD", "niches": "bots_python, web_dev"}, {"score": 100, "source": "FL.ru", "title": "Программа учета движения контейнеров на терминале", "budget": "150 000 ₽", "niches": "ai_automation, web_dev"}, {"score": 93, "source": "Freelancer.com", "title": "Industrial Robot Arm Programming", "budget": "₹12,500-₹37,500 INR (~$135-$404 USD)", "niches": "bots_python"}, {"score": 90, "source": "Freelancer.com", "title": "Existing Game Projects, 3D Assets and Levels Wanted for AI Training ...", "budget": "$250-$10,000 USD", "niches": "ai_automation"}, {"score": 90, "source": "Freelancer.com", "title": "Canada AI Training Data Contributors", "budget": "$750-$1,500 USD", "niches": "ai_automation"}, {"score": 90, "source": "FL.ru", "title": "Сервис информирования посредством отправки сообщений с помощью SMS, ...", "budget": "120 000 ₽", "niches": "web_dev"}, {"score": 85, "source": "FL.ru", "title": "Автоматизация работы с входящими КП через бизнес-процесс в БИТРИКС24", "budget": "25 000 ₽, для всех", "niches": "bots_python"}, {"score": 84, "source": "Freelancehunt", "title": "Задача по оптимизации скорости загрузки и другим работам на сайте", "budget": "7800UAH", "niches": "bots_python, web_dev"}, {"score": 84, "source": "Freelancer.com", "title": "Business Enquiry Website Development", "budget": "₹1,500-₹12,500 INR (~$16-$135 USD)", "niches": "bots_python, web_dev"}, {"score": 84, "source": "Freelancer.com", "title": "Build Cinematic Birthday Universe", "budget": "₹1,500-₹12,500 INR (~$16-$135 USD)", "niches": "bots_python, web_dev"}];
+
+    const srcGrid = document.getElementById("srcGrid");
+    Object.entries(sources).forEach(([k, v]) => {
+      srcGrid.insertAdjacentHTML("beforeend", `<div class="src-card"><span>${k}</span><strong style="color:var(--green)">${v} rows</strong></div>`);
+    });
+
+    const maxN = Math.max(...Object.values(niches), 1);
+    const niceLabels = { bots_python: "Bots & Python", ai_automation: "AI & Automation", sheets_data: "Sheets & Data", web_dev: "Web Dev" };
+    const nb = document.getElementById("nicheBars");
+    Object.entries(niches).forEach(([k, v]) => {
+      const pct = Math.round((v / maxN) * 100);
+      nb.insertAdjacentHTML("beforeend", `<div class="bar-row"><span>${niceLabels[k] || k}</span><div class="track"><div class="fill" style="width:${pct}%"></div></div><strong>${v}</strong></div>`);
+    });
+
+    function renderTable() {
+      const q = (document.getElementById("searchBox").value || "").toLowerCase();
+      const body = document.getElementById("rowsBody");
+      body.innerHTML = "";
+      rows.filter(r => !q || r.title.toLowerCase().includes(q) || r.source.toLowerCase().includes(q))
+          .forEach(r => {
+            body.insertAdjacentHTML("beforeend", `<tr><td><span class="sc">${r.score}</span></td><td>${r.source}</td><td>${r.title}</td><td>${r.budget}</td><td style="color:var(--muted)">${r.niches}</td></tr>`);
+          });
+    }
+    renderTable();
+
+    function exportCsv() {
+      const csv = ["Score,Platform,Title,Budget,Niches", ...rows.map(r => [r.score, r.source, r.title, r.budget, r.niches].map(x => `"${String(x).replace(/"/g,'""')}"`).join(","))].join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], {type: "text/csv"}));
+      a.download = "scraper_dashboard_export.csv";
+      a.click();
+    }
+  </script>
+</body>
+</html>

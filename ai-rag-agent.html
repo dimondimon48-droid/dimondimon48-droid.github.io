@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo — AI RAG Support Assistant & Webhook Pipeline</title>
+  <style>
+    :root {
+      --bg: #0b0b18; --card: #131326; --card2: #1a1a35; --border: rgba(167,139,250,.22);
+      --text: #f1f5f9; --muted: #94a3b8; --violet: #a78bfa; --green: #34d399; --blue: #38bdf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background:
+        radial-gradient(820px 420px at 80% 0%, rgba(167,139,250,.18), transparent 60%),
+        radial-gradient(700px 420px at 10% 100%, rgba(52,211,153,.10), transparent 60%),
+        var(--bg);
+      color: var(--text); min-height: 100vh; padding: 28px 34px;
+    }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; }
+    h1 { font-size: 1.55rem; }
+    .sub { color: var(--muted); font-size: .92rem; margin-top: 4px; }
+    .badge { padding: 6px 14px; border-radius: 999px; font-size: .82rem; font-weight: 600;
+      background: rgba(167,139,250,.14); border: 1px solid rgba(167,139,250,.4); color: var(--violet); }
+    .grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 20px; }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; }
+    .hd { padding: 14px 18px; background: var(--card2); border-bottom: 1px solid var(--border); font-weight: 600; display: flex; justify-content: space-between; align-items: center; font-size: .92rem; }
+    .body { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+    .prompts { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { padding: 7px 13px; border-radius: 999px; background: rgba(167,139,250,.12); border: 1px solid rgba(167,139,250,.35); color: #ddd6fe; font-size: .82rem; cursor: pointer; }
+    .chip:hover { background: rgba(167,139,250,.24); }
+    .qa-box { background: #0e0e1f; border: 1px solid rgba(255,255,255,.08); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .q { align-self: flex-end; background: linear-gradient(135deg, #7c3aed, #4f46e5); padding: 10px 14px; border-radius: 12px 12px 2px 12px; font-size: .9rem; max-width: 85%; }
+    .a { background: #181833; border: 1px solid var(--border); padding: 12px 16px; border-radius: 12px 12px 12px 2px; font-size: .9rem; line-height: 1.5; }
+    .cite { margin-top: 8px; font-size: .78rem; color: var(--green); }
+    .chunk { background: #0e0e1f; border: 1px solid rgba(255,255,255,.09); border-radius: 12px; padding: 12px 14px; }
+    .chunk-top { display: flex; justify-content: space-between; font-size: .8rem; margin-bottom: 5px; }
+    .chunk-src { color: var(--blue); font-weight: 600; font-family: Consolas, monospace; }
+    .chunk-score { color: var(--green); font-weight: 700; }
+    .chunk p { font-size: .83rem; color: #cbd5e1; line-height: 1.45; }
+    pre { background: #090914; border: 1px solid rgba(255,255,255,.08); border-radius: 12px; padding: 14px; color: #93c5fd; font-family: Consolas, monospace; font-size: .8rem; overflow-x: auto; line-height: 1.45; }
+    .log-row { display: flex; justify-content: space-between; padding: 9px 12px; background: #0e0e1f; border-radius: 10px; font-family: Consolas, monospace; font-size: .78rem; border: 1px solid rgba(255,255,255,.06); }
+    .ok { color: var(--green); }
+    .bottom { margin-top: 20px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .metric { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 15px 18px; }
+    .metric .lbl { color: var(--muted); font-size: .76rem; text-transform: uppercase; letter-spacing: .05em; }
+    .metric .val { font-size: 1.55rem; font-weight: 700; margin-top: 5px; }
+    .footer-note { margin-top: 16px; color: var(--muted); font-size: .8rem; display: flex; justify-content: space-between; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div>
+      <h1>AI RAG Support Assistant &amp; Webhook Pipeline</h1>
+      <p class="sub">Interactive Engineering Demo • FastAPI + TF-IDF / Vector Retrieval + Structured JSON + CRM Retries</p>
+    </div>
+    <span class="badge">Live Blueprint • Sample KB</span>
+  </div>
+
+  <div class="grid">
+    <section class="panel">
+      <div class="hd"><span>POST /ask — Grounded Response Engine</span><span style="color:var(--green); font-size:.8rem;">● FastAPI Ready</span></div>
+      <div class="body">
+        <div class="prompts">
+          <button class="chip" onclick="selectPrompt(0)">What integrations do you support?</button>
+          <button class="chip" onclick="selectPrompt(1)">How are API keys secured?</button>
+          <button class="chip" onclick="selectPrompt(2)">What is the turnaround time?</button>
+          <button class="chip" onclick="selectPrompt(3)">What do packages start at?</button>
+        </div>
+        <div class="qa-box">
+          <div class="q" id="qText">What integrations do you support?</div>
+          <div class="a">
+            <span id="aText">Supported connectors include Telegram Bot API, Google Sheets / Apps Script, HubSpot, amoCRM, Bitrix24, Airtable, Notion, Slack, and custom REST webhooks. All events include structured JSON validation and retry safety.</span>
+            <div class="cite" id="aCite">Source cited: integrations.md#supported  •  Confidence: 0.91</div>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:.82rem; color:var(--muted); margin-bottom:8px; font-weight:600;">Structured Webhook Payload (sent to CRM)</div>
+          <pre id="jsonOut">{
+  "intent": "support_inquiry",
+  "confidence": 0.91,
+  "sources": ["integrations.md#supported"],
+  "webhook_delivery": {
+    "delivered": true,
+    "attempts": 1,
+    "http_status": 200
+  }
+}</pre>
+        </div>
+      </div>
+    </section>
+
+    <div style="display:flex; flex-direction:column; gap:20px;">
+      <section class="panel">
+        <div class="hd"><span>Top Retrieved Knowledge Chunks</span><span style="color:var(--muted); font-size:.78rem;">k = 3</span></div>
+        <div class="body" id="chunksBox">
+          <div class="chunk">
+            <div class="chunk-top"><span class="chunk-src">integrations.md#supported</span><span class="chunk-score">score 0.91</span></div>
+            <p>Supported connectors include Telegram Bot API, Google Sheets / Apps Script, HubSpot, amoCRM, Bitrix24, Airtable, Notion, Slack, and custom REST webhooks.</p>
+          </div>
+          <div class="chunk">
+            <div class="chunk-top"><span class="chunk-src">pricing.md#tiers</span><span class="chunk-score">score 0.44</span></div>
+            <p>Automation packages start at $150 for a focused single-workflow bot, $390 for RAG assistants grounded on PDF/FAQ docs, and $1,500+ for multi-step CRM + webhook pipelines.</p>
+          </div>
+          <div class="chunk">
+            <div class="chunk-top"><span class="chunk-src">sla.md#turnaround</span><span class="chunk-score">score 0.31</span></div>
+            <p>Typical prototype turnaround is 48 hours. Production deployment includes automated error retries, structured JSON validation, and handover docs.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="hd"><span>Webhook Delivery Log</span><span style="color:var(--green); font-size:.78rem;">Retry Guardrails ON</span></div>
+        <div class="body" style="gap:8px;">
+          <div class="log-row"><span>POST /crm/events (chunk_4)</span><span class="ok">200 OK • 1st try</span></div>
+          <div class="log-row"><span>POST /sheets/append (log)</span><span class="ok">200 OK • 1st try</span></div>
+          <div class="log-row"><span>POST /tg/admin-alert</span><span class="ok">200 OK • 140ms</span></div>
+          <div class="log-row"><span>GET /health (index=4)</span><span class="ok">200 OK • healthy</span></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="bottom">
+    <div class="metric"><div class="lbl">Grounded Citations</div><div class="val" style="color:var(--green)">100%</div></div>
+    <div class="metric"><div class="lbl">Retry Backoff</div><div class="val" style="color:var(--violet)">3x</div></div>
+    <div class="metric"><div class="lbl">Schema Output</div><div class="val" style="color:var(--blue)">JSON</div></div>
+    <div class="metric"><div class="lbl">Provider Ready</div><div class="val" style="font-size:1.15rem; margin-top:10px;">OpenAI / Gemini / Claude</div></div>
+  </div>
+
+  <div class="footer-note">
+    <span>Blueprint demo built by Dmitry Kvon • Source: portfolio/code/rag_fastapi_server.py</span>
+    <span>Stack: FastAPI • Pydantic • RAG Retrieval • REST Webhooks</span>
+  </div>
+
+  <script>
+    const data = [
+      {q:"What integrations do you support?", src:"integrations.md#supported", score:0.91, a:"Supported connectors include Telegram Bot API, Google Sheets / Apps Script, HubSpot, amoCRM, Bitrix24, Airtable, Notion, Slack, and custom REST webhooks."},
+      {q:"How are API keys secured?", src:"security.md#data-handling", score:0.94, a:"API keys and webhook secrets are loaded strictly from environment variables. No customer credentials or payment details are stored in prompts or logs."},
+      {q:"What is the turnaround time?", src:"sla.md#turnaround", score:0.89, a:"Typical prototype turnaround is 48 hours. Production deployment includes automated error retries, structured JSON validation, and handover docs."},
+      {q:"What do packages start at?", src:"pricing.md#tiers", score:0.92, a:"Automation packages start at $150 for a focused single-workflow bot, $390 for RAG assistants grounded on PDF/FAQ docs, and $1,500+ for multi-step CRM + webhook pipelines."}
+    ];
+    function selectPrompt(i) {
+      const d = data[i];
+      document.getElementById("qText").textContent = d.q;
+      document.getElementById("aText").textContent = d.a;
+      document.getElementById("aCite").textContent = `Source cited: ${d.src}  •  Confidence: ${d.score}`;
+      document.getElementById("jsonOut").textContent = JSON.stringify({
+        intent: "support_inquiry",
+        confidence: d.score,
+        sources: [d.src],
+        webhook_delivery: { delivered: true, attempts: 1, http_status: 200 }
+      }, null, 2);
+    }
+  </script>
+</body>
+</html>

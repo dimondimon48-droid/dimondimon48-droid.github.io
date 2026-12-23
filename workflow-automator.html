@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo — CRM &amp; Webhook Automation Pipeline</title>
+  <style>
+    :root {
+      --bg: #0f0d1b; --card: #171329; --card2: #201a38; --border: rgba(251,146,60,.24);
+      --text: #f1f5f9; --muted: #94a3b8; --orange: #fb923c; --green: #34d399; --blue: #38bdf8; --violet: #a78bfa;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background:
+        radial-gradient(800px 420px at 85% 0%, rgba(251,146,60,.14), transparent 60%),
+        radial-gradient(700px 420px at 10% 100%, rgba(56,189,248,.12), transparent 60%),
+        var(--bg);
+      color: var(--text); min-height: 100vh; padding: 28px 34px;
+    }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    h1 { font-size: 1.55rem; }
+    .sub { color: var(--muted); font-size: .92rem; margin-top: 4px; }
+    .run-btn { padding: 9px 18px; border-radius: 9px; border: 1px solid var(--orange); background: rgba(251,146,60,.18); color: var(--orange); font-weight: 700; font-size: .86rem; cursor: pointer; }
+    .flow {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      padding: 34px 28px; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 22px;
+    }
+    .node {
+      flex: 1; background: var(--card2); border: 2px solid rgba(255,255,255,.12);
+      border-radius: 14px; padding: 18px 16px; text-align: center;
+    }
+    .node.n1 { border-color: var(--blue); }
+    .node.n2 { border-color: var(--violet); }
+    .node.n3 { border-color: var(--orange); }
+    .node.n4 { border-color: var(--green); }
+    .node .step { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+    .node h3 { font-size: 1rem; margin: 6px 0 4px; }
+    .node p { font-size: .78rem; color: var(--muted); }
+    .node .st { margin-top: 10px; font-size: .76rem; color: var(--green); font-weight: 700; }
+    .arrow { font-size: 1.5rem; color: var(--orange); font-weight: 700; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
+    .hd { padding: 13px 18px; background: var(--card2); border-bottom: 1px solid var(--border); font-weight: 600; font-size: .92rem; display: flex; justify-content: space-between; }
+    .logs { padding: 16px 18px; display: flex; flex-direction: column; gap: 9px; }
+    .log { display: flex; justify-content: space-between; padding: 10px 13px; border-radius: 10px; background: #100d1f; font-family: Consolas, monospace; font-size: .8rem; border: 1px solid rgba(255,255,255,.07); }
+    .ok { color: var(--green); font-weight: 700; }
+    pre { padding: 16px 18px; background: #0c0a18; color: #fed7aa; font-family: Consolas, monospace; font-size: .8rem; line-height: 1.5; }
+    .footer-note { margin-top: 16px; color: var(--muted); font-size: .8rem; display: flex; justify-content: space-between; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div>
+      <h1>CRM &amp; Webhook Automation Pipeline</h1>
+      <p class="sub">Interactive Engineering Demo • Async Event Router (Form → AI Qualifier → CRM → Sheets → Telegram)</p>
+    </div>
+    <button class="run-btn" onclick="runSim()">▶ Simulate Lead Run</button>
+  </div>
+
+  <div class="flow">
+    <div class="node n1">
+      <div class="step">Step 1 • Trigger</div>
+      <h3>Web Form / Bot</h3>
+      <p>JSON webhook received</p>
+      <div class="st">● 200 OK</div>
+    </div>
+    <div class="arrow">→</div>
+    <div class="node n2">
+      <div class="step">Step 2 • Score</div>
+      <h3>AI Lead Qualifier</h3>
+      <p>Budget + intent ranking</p>
+      <div class="st" id="scoreBadge">score: 93 (HOT)</div>
+    </div>
+    <div class="arrow">→</div>
+    <div class="node n3">
+      <div class="step">Step 3 • Sync</div>
+      <h3>CRM &amp; Sheets</h3>
+      <p>HubSpot / Bitrix24 + row</p>
+      <div class="st">● Retry 3x ON</div>
+    </div>
+    <div class="arrow">→</div>
+    <div class="node n4">
+      <div class="step">Step 4 • Alert</div>
+      <h3>Telegram Notify</h3>
+      <p>Instant team dispatch</p>
+      <div class="st">● 112ms</div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <section class="panel">
+      <div class="hd"><span>Live Execution Log</span><span style="color:var(--green); font-size:.78rem;">All 3 fan-out targets OK</span></div>
+      <div class="logs" id="logBox">
+        <div class="log"><span>[1] qualify_lead(L-2041)</span><span class="ok">HOT • 93/100</span></div>
+        <div class="log"><span>[2] POST crm.api/deals (attempt 1)</span><span class="ok">200 OK • 142ms</span></div>
+        <div class="log"><span>[3] POST sheets.webhook/append (attempt 1)</span><span class="ok">200 OK • 189ms</span></div>
+        <div class="log"><span>[4] POST telegram/sendMessage (attempt 1)</span><span class="ok">200 OK • 112ms</span></div>
+        <div class="log"><span>[5] backoff_queue_size</span><span class="ok">0 pending</span></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="hd"><span>Enriched Event Payload</span><span style="color:var(--muted); font-size:.78rem;">crm_sync_worker.py</span></div>
+      <pre id="payloadBox">{
+  "lead_id": "L-2041",
+  "source": "web_form",
+  "name": "Sample Prospect",
+  "budget_usd": 1800,
+  "message": "Need a Telegram bot with AI RAG support and CRM webhook automation.",
+  "score": 93,
+  "tier": "hot"
+}</pre>
+    </section>
+  </div>
+
+  <div class="footer-note">
+    <span>Blueprint demo built by Dmitry Kvon • Sample lead payload for UI demonstration</span>
+    <span>Stack: Python asyncio • Exponential Backoff • CRM / Sheets / Telegram APIs</span>
+  </div>
+
+  <script>
+    let lid = 2042;
+    function runSim() {
+      const id = "L-" + (lid++);
+      const budgets = [650, 1200, 2400, 3200];
+      const b = budgets[lid % budgets.length];
+      const sc = b >= 1000 ? 93 : 78;
+      const tier = sc >= 75 ? "HOT" : "WARM";
+      document.getElementById("scoreBadge").textContent = `score: ${sc} (${tier})`;
+      document.getElementById("payloadBox").textContent = JSON.stringify({
+        lead_id: id, source: "web_form", name: "Sample Prospect",
+        budget_usd: b, message: "Need Telegram bot + CRM automation + Sheets sync.",
+        score: sc, tier: tier.toLowerCase()
+      }, null, 2);
+      document.getElementById("logBox").insertAdjacentHTML("afterbegin",
+        `<div class="log"><span>[run] ${id} fanned out to 3 targets</span><span class="ok">${tier} • ${sc}/100</span></div>`);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo — Telegram Mini App Store &amp; Checkout</title>
+  <style>
+    :root {
+      --bg: #080d19; --card: #10182b; --card2: #16223b; --border: rgba(56,189,248,.22);
+      --text: #f1f5f9; --muted: #94a3b8; --blue: #38bdf8; --green: #34d399; --violet: #a78bfa;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background:
+        radial-gradient(820px 420px at 85% 0%, rgba(56,189,248,.16), transparent 60%),
+        radial-gradient(700px 420px at 10% 100%, rgba(167,139,250,.14), transparent 60%),
+        var(--bg);
+      color: var(--text); min-height: 100vh; padding: 28px 34px;
+    }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; }
+    h1 { font-size: 1.55rem; }
+    .sub { color: var(--muted); font-size: .92rem; margin-top: 4px; }
+    .badge { padding: 6px 14px; border-radius: 999px; font-size: .82rem; font-weight: 600;
+      background: rgba(56,189,248,.12); border: 1px solid rgba(56,189,248,.38); color: var(--blue); }
+    .layout { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 22px; }
+    .catalog { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .prod { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+    .prod .tag { font-size: .74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--violet); }
+    .prod h3 { font-size: 1.05rem; }
+    .prod p { font-size: .86rem; color: var(--muted); line-height: 1.45; }
+    .prod-foot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; padding-top: 8px; }
+    .price { font-size: 1.25rem; font-weight: 700; color: var(--green); }
+    .add-btn { padding: 7px 14px; border-radius: 8px; border: 1px solid var(--blue); background: rgba(56,189,248,.16); color: var(--blue); font-weight: 600; font-size: .82rem; cursor: pointer; }
+    .add-btn:hover { background: rgba(56,189,248,.28); }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; }
+    .hd { padding: 14px 18px; background: var(--card2); border-bottom: 1px solid var(--border); font-weight: 600; display: flex; justify-content: space-between; align-items: center; font-size: .92rem; }
+    .cart-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+    .cart-item { display: flex; justify-content: space-between; font-size: .88rem; padding: 9px 12px; background: #0c1426; border-radius: 10px; border: 1px solid rgba(255,255,255,.07); }
+    .pay-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px; }
+    .pay-opt { padding: 10px; border-radius: 10px; text-align: center; font-size: .84rem; font-weight: 600; border: 1px solid var(--border); background: #0d1629; color: var(--text); cursor: pointer; }
+    .pay-opt.active { border-color: var(--green); background: rgba(52,211,153,.14); color: var(--green); }
+    .checkout-btn { margin-top: 10px; width: 100%; padding: 12px; border: none; border-radius: 10px; font-weight: 700; font-size: .92rem; color: #fff; background: linear-gradient(135deg, #0284c7, #2563eb); cursor: pointer; }
+    pre { margin-top: 12px; background: #08101f; border: 1px solid rgba(255,255,255,.08); border-radius: 12px; padding: 12px 14px; font-family: Consolas, monospace; font-size: .78rem; color: #86efac; line-height: 1.5; }
+    .kpis { margin-top: 20px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px; }
+    .kpi .lbl { color: var(--muted); font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; }
+    .kpi .val { font-size: 1.4rem; font-weight: 700; margin-top: 4px; }
+    .footer-note { margin-top: 14px; color: var(--muted); font-size: .8rem; display: flex; justify-content: space-between; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div>
+      <h1>Telegram Mini App Store &amp; Checkout</h1>
+      <p class="sub">Interactive Engineering Demo • Telegram WebApp UI + Idempotent HMAC Webhook API (USDT / Card)</p>
+    </div>
+    <span class="badge">Sample Catalog • Blueprint</span>
+  </div>
+
+  <div class="layout">
+    <div class="catalog">
+      <div class="prod">
+        <span class="tag">Automation</span>
+        <h3>Lead Capture Bot</h3>
+        <p>FSM inquiry wizard, admin notifications, and instant Google Sheets webhook sync.</p>
+        <div class="prod-foot"><span class="price">$150</span><button class="add-btn" onclick="addItem('Lead Capture Bot', 150)">+ Add</button></div>
+      </div>
+      <div class="prod">
+        <span class="tag">AI / RAG</span>
+        <h3>RAG Support Assistant</h3>
+        <p>Grounded FAQ chatbot connected to your PDFs/docs with source citations and CRM logs.</p>
+        <div class="prod-foot"><span class="price">$390</span><button class="add-btn" onclick="addItem('RAG Support Assistant', 390)">+ Add</button></div>
+      </div>
+      <div class="prod">
+        <span class="tag">Scraping</span>
+        <h3>Scheduled Web Scraper</h3>
+        <p>Playwright pipeline exporting clean CSV/XLSX data with daily Telegram alerts.</p>
+        <div class="prod-foot"><span class="price">$190</span><button class="add-btn" onclick="addItem('Scheduled Web Scraper', 190)">+ Add</button></div>
+      </div>
+      <div class="prod">
+        <span class="tag">Webhooks</span>
+        <h3>CRM Sync Microservice</h3>
+        <p>FastAPI event router with HMAC verification, retries, and SQLite order ledger.</p>
+        <div class="prod-foot"><span class="price">$260</span><button class="add-btn" onclick="addItem('CRM Sync Microservice', 260)">+ Add</button></div>
+      </div>
+    </div>
+
+    <section class="panel">
+      <div class="hd"><span>Mini App Cart &amp; Checkout</span><span id="cartTotal" style="color:var(--green);">$540.00</span></div>
+      <div class="cart-body">
+        <div id="cartList">
+          <div class="cart-item"><span>Lead Capture Bot</span><strong>$150.00</strong></div>
+          <div class="cart-item"><span>RAG Support Assistant</span><strong>$390.00</strong></div>
+        </div>
+        <div class="pay-row">
+          <button class="pay-opt active" id="pUSDT" onclick="setPay('USDT')">USDT (TRC-20 / Base)</button>
+          <button class="pay-opt" id="pCard" onclick="setPay('Card')">Stripe / Card</button>
+        </div>
+        <button class="checkout-btn" onclick="simulateCheckout()">Simulate Signed Webhook Checkout</button>
+        <pre id="webhookLog">POST /webhooks/payment
+X-Webhook-Signature: sha256=verified_hmac
+{
+  "event_id": "evt_demo_9014",
+  "order_id": "ORD-7741",
+  "amount_usd": 540.00,
+  "currency": "USDT",
+  "duplicate": false,
+  "telegram_notified": true
+}</pre>
+      </div>
+    </section>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="lbl">Signature Check</div><div class="val" style="color:var(--green)">HMAC-256</div></div>
+    <div class="kpi"><div class="lbl">Idempotency</div><div class="val" style="color:var(--blue)">SQLite PK</div></div>
+    <div class="kpi"><div class="lbl">Payment Methods</div><div class="val" style="color:var(--violet)">USDT / Stripe</div></div>
+    <div class="kpi"><div class="lbl">Receipt Alert</div><div class="val" style="color:var(--green)">Telegram Bot</div></div>
+  </div>
+
+  <div class="footer-note">
+    <span>Blueprint demo built by Dmitry Kvon • Sample catalog &amp; checkout simulator</span>
+    <span>Source: portfolio/code/payment_webhook_api.py</span>
+  </div>
+
+  <script>
+    let cart = [{name:"Lead Capture Bot", price:150}, {name:"RAG Support Assistant", price:390}];
+    let payMethod = "USDT";
+    let seq = 9015;
+    function renderCart() {
+      const list = document.getElementById("cartList");
+      list.innerHTML = cart.map(c => `<div class="cart-item"><span>${c.name}</span><strong>$${c.price.toFixed(2)}</strong></div>`).join("");
+      const tot = cart.reduce((s, c) => s + c.price, 0);
+      document.getElementById("cartTotal").textContent = `$${tot.toFixed(2)}`;
+    }
+    function addItem(name, price) { cart.push({name, price}); renderCart(); }
+    function setPay(m) {
+      payMethod = m;
+      document.getElementById("pUSDT").classList.toggle("active", m === "USDT");
+      document.getElementById("pCard").classList.toggle("active", m === "Card");
+    }
+    function simulateCheckout() {
+      const tot = cart.reduce((s, c) => s + c.price, 0);
+      document.getElementById("webhookLog").textContent =
+`POST /webhooks/payment
+X-Webhook-Signature: sha256=verified_hmac
+` + JSON.stringify({
+        event_id: `evt_demo_${seq++}`,
+        order_id: `ORD-${7700 + (seq % 100)}`,
+        amount_usd: tot,
+        currency: payMethod,
+        duplicate: false,
+        telegram_notified: true
+      }, null, 2);
+    }
+  </script>
+</body>
+</html>

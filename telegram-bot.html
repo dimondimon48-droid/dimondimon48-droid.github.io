@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo — Telegram Lead & CRM Bot</title>
+  <style>
+    :root {
+      --bg: #080e1a; --card: #101828; --card2: #162033; --border: rgba(148,163,184,.18);
+      --text: #f1f5f9; --muted: #94a3b8; --blue: #38bdf8; --green: #34d399; --amber: #fbbf24;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(800px 420px at 85% 0%, rgba(56,189,248,.16), transparent 60%),
+        radial-gradient(700px 420px at 10% 100%, rgba(52,211,153,.10), transparent 60%),
+        var(--bg);
+      color: var(--text); min-height: 100vh; padding: 28px 34px;
+    }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    .brand h1 { font-size: 1.55rem; letter-spacing: -.02em; }
+    .brand p { color: var(--muted); font-size: .92rem; margin-top: 4px; }
+    .badge { padding: 6px 14px; border-radius: 999px; font-size: .82rem; font-weight: 600;
+      background: rgba(56,189,248,.12); border: 1px solid rgba(56,189,248,.35); color: var(--blue); }
+    .layout { display: grid; grid-template-columns: 420px 1fr; gap: 22px; }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; }
+    .panel-hd { padding: 14px 18px; background: var(--card2); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-weight: 600; font-size: .95rem; }
+    .status-dot { display: inline-flex; align-items: center; gap: 7px; font-size: .8rem; color: var(--green); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+    .chat-body { padding: 16px; display: flex; flex-direction: column; gap: 11px; flex: 1; background: #0c1424; min-height: 510px; }
+    .msg { max-width: 88%; padding: 10px 14px; border-radius: 14px; font-size: .9rem; line-height: 1.45; }
+    .bot { background: #17233a; border: 1px solid var(--border); align-self: flex-start; border-bottom-left-radius: 4px; }
+    .user { background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+    .inline-kb { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 4px; }
+    .kb-btn {
+      padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(56,189,248,.4);
+      background: rgba(56,189,248,.12); color: var(--blue); font-weight: 600; font-size: .82rem; cursor: pointer;
+    }
+    .kb-btn:hover { background: rgba(56,189,248,.24); }
+    .kb-btn.full { grid-column: 1 / -1; }
+    .right-col { display: flex; flex-direction: column; gap: 20px; }
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
+    .kpi .lbl { color: var(--muted); font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; }
+    .kpi .val { font-size: 1.7rem; font-weight: 700; margin-top: 6px; }
+    .kpi .sub { font-size: .78rem; color: var(--green); margin-top: 4px; }
+    table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+    th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; background: rgba(255,255,255,.02); }
+    .pill { padding: 3px 10px; border-radius: 999px; font-size: .76rem; font-weight: 600; }
+    .p-new { background: rgba(56,189,248,.15); color: var(--blue); }
+    .p-sync { background: rgba(52,211,153,.15); color: var(--green); }
+    .p-qual { background: rgba(251,191,36,.15); color: var(--amber); }
+    .btn { padding: 7px 14px; border-radius: 8px; border: 1px solid var(--border); background: #1e293b; color: var(--text); font-size: .82rem; font-weight: 600; cursor: pointer; }
+    .btn:hover { background: #273549; }
+    .btn-primary { background: #0284c7; border-color: #0284c7; }
+    .pipeline { padding: 16px 18px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .node { background: var(--card2); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+    .node strong { display: block; font-size: .86rem; margin-bottom: 4px; }
+    .node span { color: var(--muted); font-size: .78rem; }
+    .code-strip { padding: 14px 18px; font-family: Consolas, monospace; font-size: .8rem; color: #7dd3fc; background: #09111f; border-top: 1px solid var(--border); }
+    .footer-note { margin-top: 16px; color: var(--muted); font-size: .8rem; display: flex; justify-content: space-between; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <h1>Telegram Lead &amp; CRM Bot — Admin Console</h1>
+      <p>Interactive Engineering Demo • Python 3.13 + aiogram 3 + SQLite + Google Sheets Webhook</p>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <span class="badge">Sample Demo Data</span>
+      <button class="btn btn-primary" onclick="exportCsv()">Export CSV</button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <section class="panel">
+      <div class="panel-hd">
+        <span>@LeadFlowCRM_DemoBot</span>
+        <span class="status-dot"><span class="dot"></span>polling active</span>
+      </div>
+      <div class="chat-body" id="chat">
+        <div class="msg user">/start</div>
+        <div class="msg bot">
+          Welcome! I capture project inquiries, sync them to Google Sheets / CRM, and notify your team instantly.
+          <div class="inline-kb">
+            <button class="kb-btn full" onclick="simulateLead('Telegram Bot')">🚀 Start a Project</button>
+            <button class="kb-btn" onclick="simulateLead('AI Automation')">🤖 AI &amp; n8n</button>
+            <button class="kb-btn" onclick="simulateLead('Python Scraper')">📊 Data &amp; Sheets</button>
+          </div>
+        </div>
+        <div class="msg user">🚀 Start a Project</div>
+        <div class="msg bot">Selected: <strong>Telegram Bot / Mini App</strong><br/>Estimated budget: <strong>$500–$1,500</strong></div>
+        <div class="msg user">Need booking + payment alerts synced to our Google Sheet.</div>
+        <div class="msg bot">✅ Lead <strong>#1042</strong> saved to SQLite &amp; pushed to Google Sheets webhook.<br/>Admin alert delivered in 180 ms.</div>
+      </div>
+    </section>
+
+    <div class="right-col">
+      <div class="kpis">
+        <div class="kpi"><div class="lbl">Captured Leads</div><div class="val" id="leadCount">5</div><div class="sub">FSM wizard flow</div></div>
+        <div class="kpi"><div class="lbl">Webhook Sync</div><div class="val" style="color:var(--green)">100%</div><div class="sub">Sheets &amp; CRM ready</div></div>
+        <div class="kpi"><div class="lbl">Avg Dispatch</div><div class="val" style="color:var(--blue)">180ms</div><div class="sub">Async aiogram 3</div></div>
+        <div class="kpi"><div class="lbl">CSV Export</div><div class="val" style="color:var(--amber)">/export</div><div class="sub">Admin-only command</div></div>
+      </div>
+
+      <section class="panel">
+        <div class="panel-hd">
+          <span>Captured Leads (SQLite + Live Webhook)</span>
+          <span style="font-size:.78rem; color:var(--muted)">Click chat buttons to append a sample lead</span>
+        </div>
+        <table>
+          <thead><tr><th>ID</th><th>Client</th><th>Service</th><th>Budget</th><th>Sync Status</th><th>Summary</th></tr></thead>
+          <tbody id="leadsBody">
+            <tr><td>#1042</td><td>Demo Lead A</td><td>Telegram Bot</td><td>$500–$1,500</td><td><span class="pill p-sync">Synced</span></td><td>Booking bot + payment alerts</td></tr>
+            <tr><td>#1041</td><td>Demo Lead B</td><td>AI Automation</td><td>$1,500+</td><td><span class="pill p-qual">Qualified</span></td><td>RAG support bot on PDF docs</td></tr>
+            <tr><td>#1040</td><td>Demo Lead C</td><td>Python &amp; Data</td><td>$150–$500</td><td><span class="pill p-sync">Synced</span></td><td>Daily catalog export to XLSX</td></tr>
+            <tr><td>#1039</td><td>Demo Lead D</td><td>Web Development</td><td>$500–$1,500</td><td><span class="pill p-new">New</span></td><td>Landing page → TG lead alerts</td></tr>
+            <tr><td>#1038</td><td>Demo Lead E</td><td>Telegram Bot</td><td>$500–$1,500</td><td><span class="pill p-sync">Synced</span></td><td>Admin broadcast + CSV export</td></tr>
+          </tbody>
+        </table>
+        <div class="code-strip">POST https://script.google.com/macros/s/.../exec  →  200 OK  {"lead_id": 1042, "status": "appended"}</div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-hd"><span>Architecture Pipeline</span><span style="font-size:.78rem; color:var(--muted)">telegram_crm_bot.py</span></div>
+        <div class="pipeline">
+          <div class="node"><strong>1. FSM Wizard</strong><span>Inline menus validate name, service, budget &amp; brief before saving.</span></div>
+          <div class="node"><strong>2. SQLite + Webhook</strong><span>Zero-loss local storage plus instant JSON push to Google Sheets / CRM.</span></div>
+          <div class="node"><strong>3. Admin Controls</strong><span>Instant Telegram alert + protected /export_csv report generation.</span></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="footer-note">
+    <span>Blueprint demo built by Dmitry Kvon • Sample data for UI demonstration</span>
+    <span>Stack: Python 3.13 • aiogram 3 • SQLite • REST Webhooks</span>
+  </div>
+
+  <script>
+    let nextId = 1043;
+    const rows = [
+      ["#1042","Demo Lead A","Telegram Bot","$500-$1,500","Synced","Booking bot + payment alerts"],
+      ["#1041","Demo Lead B","AI Automation","$1,500+","Qualified","RAG support bot on PDF docs"],
+      ["#1040","Demo Lead C","Python & Data","$150-$500","Synced","Daily catalog export to XLSX"],
+      ["#1039","Demo Lead D","Web Development","$500-$1,500","New","Landing page -> TG lead alerts"],
+      ["#1038","Demo Lead E","Telegram Bot","$500-$1,500","Synced","Admin broadcast + CSV export"]
+    ];
+    function simulateLead(svc) {
+      const id = "#" + (nextId++);
+      const row = [id, "New Visitor", svc, "$500-$1,500", "Synced", "Interactive demo inquiry"];
+      rows.unshift(row);
+      document.getElementById("leadCount").textContent = rows.length;
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${row[0]}</td><td>${row[1]}</td><td>${row[2]}</td><td>${row[3]}</td><td><span class="pill p-sync">${row[4]}</span></td><td>${row[5]}</td>`;
+      document.getElementById("leadsBody").prepend(tr);
+      const chat = document.getElementById("chat");
+      chat.insertAdjacentHTML("beforeend", `<div class="msg user">${svc} inquiry</div><div class="msg bot">Logged <strong>${id}</strong> → SQLite &amp; Sheets webhook OK.</div>`);
+    }
+    function exportCsv() {
+      const csv = ["ID,Client,Service,Budget,Status,Summary", ...rows.map(r => r.map(v => `"${v}"`).join(","))].join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], {type: "text/csv"}));
+      a.download = "telegram_bot_leads_demo.csv";
+      a.click();
+    }
+  </script>
+</body>
+</html>

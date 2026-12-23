@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dmitry Kvon — Python Automation, Telegram Bots & AI Agents</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-2: #172033;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #a78bfa;
+      --green: #34d399;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background:
+        radial-gradient(900px 500px at 85% -10%, rgba(56, 189, 248, 0.14), transparent 60%),
+        radial-gradient(700px 450px at 10% 10%, rgba(167, 139, 250, 0.12), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    header {
+      padding: 28px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { font-weight: 700; font-size: 1.05rem; letter-spacing: 0.02em; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: var(--green);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+    .hero { padding: 68px 0 48px; }
+    .eyebrow {
+      color: var(--accent);
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 14px;
+    }
+    h1 {
+      font-size: clamp(2.1rem, 4.8vw, 3.35rem);
+      line-height: 1.12;
+      margin-bottom: 18px;
+      max-width: 820px;
+    }
+    .hero p { color: var(--muted); font-size: 1.1rem; max-width: 680px; margin-bottom: 26px; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+    .btn {
+      display: inline-block;
+      padding: 12px 22px;
+      border-radius: 10px;
+      font-weight: 600;
+      text-decoration: none;
+      font-size: 0.94rem;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); opacity: 0.94; }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), #2563eb); color: #fff; }
+    .btn-secondary { background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+    .meta { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 20px; color: var(--muted); font-size: 0.92rem; }
+    section { padding: 44px 0; }
+    h2 { font-size: 1.65rem; margin-bottom: 22px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card-tag { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent-2); }
+    .card h3 { font-size: 1.2rem; }
+    .card p { color: var(--muted); font-size: 0.95rem; }
+    .card ul { list-style: none; display: grid; gap: 6px; color: #cbd5e1; font-size: 0.9rem; }
+    .card ul li::before { content: "→ "; color: var(--green); font-weight: 700; }
+    .card-actions { margin-top: auto; padding-top: 10px; display: flex; flex-wrap: wrap; gap: 10px; }
+    .mini-btn {
+      padding: 8px 14px; border-radius: 8px; font-size: 0.84rem; font-weight: 600; text-decoration: none;
+      background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.38); color: var(--accent);
+    }
+    .mini-btn.code { background: var(--surface-2); border-color: var(--border); color: #e2e8f0; }
+    .stack { display: flex; flex-wrap: wrap; gap: 10px; }
+    .pill { padding: 7px 14px; border-radius: 999px; font-size: 0.88rem; background: var(--surface-2); border: 1px solid var(--border); color: #e2e8f0; }
+    .contact-box {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.09), rgba(167, 139, 250, 0.09));
+      border: 1px solid var(--border); border-radius: 18px; padding: 36px; text-align: center;
+    }
+    .contact-box p { color: var(--muted); max-width: 560px; margin: 10px auto 24px; }
+    footer { padding: 28px 0 40px; text-align: center; color: var(--muted); font-size: 0.88rem; border-top: 1px solid var(--border); margin-top: 32px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">Dmitry Kvon</div>
+      <div class="badge"><span class="dot"></span>Available for projects &amp; retainers</div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="eyebrow">Python Automation • Telegram Bots • AI Agents • Web Apps</div>
+        <h1>Production automation systems &amp; live engineering demos.</h1>
+        <p>
+          End-to-end engineering for founders, agencies, and operations teams: custom Telegram bots,
+          RAG &amp; LLM workflow automation, resilient web scrapers, Google Sheets systems, and modern web apps.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#demos">Explore Live Demos</a>
+          <a class="btn btn-secondary" href="#contact">Start a Project</a>
+        </div>
+        <div class="meta">
+          <span>📍 Uzbekistan (UTC+5)</span>
+          <span>💬 English &amp; Russian</span>
+          <span>💳 USD / Payoneer / USDT &amp; USDC</span>
+        </div>
+      </section>
+
+      <section id="demos">
+        <h2>Interactive Demos &amp; Source Blueprints</h2>
+        <div class="grid">
+          <article class="card">
+            <div class="card-tag">Bots &amp; CRM</div>
+            <h3>Telegram Lead &amp; CRM Bot</h3>
+            <p>Interactive aiogram 3 lead-capture wizard with SQLite storage, Google Sheets webhook sync, and protected CSV exports.</p>
+            <ul>
+              <li>Inline keyboard FSM workflow &amp; validation</li>
+              <li>Instant admin alerts &amp; Sheets webhook push</li>
+              <li>Admin-only <code>/export_csv</code> reporting</li>
+            </ul>
+            <div class="card-actions">
+              <a class="mini-btn" href="telegram-bot.html">Open Live Demo →</a>
+              <a class="mini-btn code" href="telegram_crm_bot.py">View Python Code</a>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-tag">AI &amp; Webhooks</div>
+            <h3>AI RAG Support Assistant</h3>
+            <p>FastAPI service with TF-IDF/vector chunk retrieval, grounded source citations, structured JSON extraction, and CRM retry logic.</p>
+            <ul>
+              <li>Source-grounded answers with relevance scores</li>
+              <li>Env-only API secret handling</li>
+              <li>3x exponential-backoff webhook delivery</li>
+            </ul>
+            <div class="card-actions">
+              <a class="mini-btn" href="ai-rag-agent.html">Open Live Demo →</a>
+              <a class="mini-btn code" href="rag_fastapi_server.py">View FastAPI Code</a>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-tag">Scraping &amp; Data</div>
+            <h3>Multi-Source Order Scraper Dashboard</h3>
+            <p>Real concurrent Python stdlib pipeline monitoring 7 live RSS/JSON APIs with word-boundary NLP filtering, scoring, and CSV export.</p>
+            <ul>
+              <li>Parallel fetch with per-source error isolation</li>
+              <li>High-ticket ($300+ / Crypto) scoring engine</li>
+              <li>Seeded with live extracted snapshot data</li>
+            </ul>
+            <div class="card-actions">
+              <a class="mini-btn" href="scraper-dashboard.html">Open Live Demo →</a>
+              <a class="mini-btn code" href="monitor.py">View Monitor Code</a>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-tag">Sheets &amp; Analytics</div>
+            <h3>Automated Business KPI Dashboard</h3>
+            <p>Interactive quarterly revenue/margin tracker paired with a real Google Apps Script pushing daily 09:00 digests to Telegram.</p>
+            <ul>
+              <li>Period switcher, SVG charts &amp; margin math</li>
+              <li>One-click CSV export for spreadsheets</li>
+              <li>Scheduled Apps Script Telegram digest</li>
+            </ul>
+            <div class="card-actions">
+              <a class="mini-btn" href="kpi-tracker.html">Open Live Demo →</a>
+              <a class="mini-btn code" href="sheets_apps_script.gs">View Apps Script</a>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-tag">Mini Apps &amp; Payments</div>
+            <h3>Telegram Mini App Store &amp; Checkout</h3>
+            <p>Interactive store catalog and cart UI paired with a FastAPI HMAC-verified webhook ledger for USDT and card checkouts.</p>
+            <ul>
+              <li>Idempotent SQLite payment event ledger</li>
+              <li>HMAC-SHA256 webhook signature check</li>
+              <li>Instant Telegram receipt dispatch</li>
+            </ul>
+            <div class="card-actions">
+              <a class="mini-btn" href="tg-miniapp-shop.html">Open Live Demo →</a>
+              <a class="mini-btn code" href="payment_webhook_api.py">View API Code</a>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-tag">CRM &amp; Orchestration</div>
+            <h3>CRM &amp; Webhook Automation Pipeline</h3>
+            <p>Async Python event router connecting web forms to AI lead qualification, CRM deals, Google Sheets rows, and Telegram alerts.</p>
+            <ul>
+              <li>Lead scoring &amp; hot/warm tiering</li>
+              <li>Parallel fan-out with backoff retries</li>
+              <li>Live execution log &amp; JSON inspection</li>
+            </ul>
+            <div class="card-actions">
+              <a class="mini-btn" href="workflow-automator.html">Open Live Demo →</a>
+              <a class="mini-btn code" href="crm_sync_worker.py">View Worker Code</a>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-tag">Full-Stack MVP</div>
+            <h3>SaaS Admin &amp; Analytics Dashboard</h3>
+            <p>Multi-tenant admin UI displaying sample MRR, API usage curves, role-based plan breakdown, searchable tenants, and CSV export.</p>
+            <ul>
+              <li>SVG usage trend &amp; plan distribution</li>
+              <li>JWT RBAC architecture blueprint</li>
+              <li>Instant searchable directory &amp; export</li>
+            </ul>
+            <div class="card-actions">
+              <a class="mini-btn" href="saas-mvp-admin.html">Open Live Demo →</a>
+              <a class="mini-btn code" href="saas-mvp-admin.html">Inspect UI</a>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-tag">Document Automation</div>
+            <h3>AI Invoice &amp; Document Parser</h3>
+            <p>Structured invoice extractor turning raw OCR text into reconciled JSON and line-item CSV/Excel rows with zero manual entry.</p>
+            <ul>
+              <li>Subtotal, tax &amp; total math validation</li>
+              <li>Ready for OCR / LLM fallback hooks</li>
+              <li>One-click Excel-ready CSV export</li>
+            </ul>
+            <div class="card-actions">
+              <a class="mini-btn" href="doc-invoice-parser.html">Open Live Demo →</a>
+              <a class="mini-btn code" href="invoice_extractor.py">View Parser Code</a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section>
+        <h2>Tech Stack</h2>
+        <div class="stack">
+          <span class="pill">Python 3.13</span>
+          <span class="pill">aiogram 3</span>
+          <span class="pill">FastAPI</span>
+          <span class="pill">Django</span>
+          <span class="pill">OpenAI / Gemini / Claude</span>
+          <span class="pill">RAG &amp; Embeddings</span>
+          <span class="pill">n8n / Make / Webhooks</span>
+          <span class="pill">Playwright / Selenium</span>
+          <span class="pill">React / Next.js</span>
+          <span class="pill">JavaScript / TypeScript</span>
+          <span class="pill">PostgreSQL / SQLite</span>
+          <span class="pill">Google Apps Script</span>
+          <span class="pill">Excel / VBA</span>
+          <span class="pill">Docker / REST API</span>
+        </div>
+      </section>
+
+      <section id="contact">
+        <div class="contact-box">
+          <h2>Ready to automate your workflow?</h2>
+          <p>
+            Send a short description of your task, bottleneck, or product idea.
+            You'll get a clear implementation plan, realistic timeline, and exact fixed or monthly quote.
+          </p>
+          <div class="cta-row" style="justify-content: center;">
+            <a class="btn btn-primary" href="https://www.upwork.com/freelancers/~0125e5070d55d38123" target="_blank" rel="noopener">Hire on Upwork</a>
+            <a class="btn btn-secondary" href="https://www.freelancer.com/u/DmitriyKwon" target="_blank" rel="noopener">Hire on Freelancer</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      Dmitry Kvon • Automation &amp; Full-Stack Engineering • All interactive demos use blueprint / sample data where noted
+    </footer>
+  </div>
+</body>
+</html>
