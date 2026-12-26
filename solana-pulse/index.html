@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SolanaPulse — Zero-Dependency RPC Health &amp; Wallet Monitor</title>
+  <style>
+    :root {
+      --bg: #080b14; --card: #101626; --card2: #161f35; --border: rgba(153, 69, 255, 0.25);
+      --text: #f1f5f9; --muted: #94a3b8; --purple: #9945ff; --green: #14f195; --blue: #38bdf8; --amber: #fbbf24;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(900px 460px at 85% -10%, rgba(153,69,255,.18), transparent 60%),
+        radial-gradient(760px 440px at 10% 100%, rgba(20,241,149,.12), transparent 60%),
+        var(--bg);
+      color: var(--text); min-height: 100vh; padding: 28px 34px;
+    }
+    .container { max-width: 1120px; margin: 0 auto; }
+    .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 24px; }
+    h1 { font-size: 1.7rem; background: linear-gradient(90deg, #f8fafc, #14f195); -webkit-background-clip: text; color: transparent; }
+    .sub { color: var(--muted); font-size: .94rem; margin-top: 4px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .net-btn {
+      padding: 8px 14px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--card); color: var(--muted); font-weight: 600; font-size: .84rem; cursor: pointer;
+    }
+    .net-btn.active { border-color: var(--green); color: var(--green); background: rgba(20,241,149,.12); }
+    .btn-primary {
+      padding: 8px 16px; border-radius: 9px; border: none; font-weight: 700; font-size: .84rem; cursor: pointer;
+      background: linear-gradient(135deg, var(--purple), #6366f1); color: #fff;
+    }
+    .notice {
+      margin-bottom: 18px; padding: 10px 16px; border-radius: 10px; font-size: .84rem;
+      background: rgba(251,191,36,.10); border: 1px solid rgba(251,191,36,.35); color: #fde68a; display: none;
+    }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 22px; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 15px; padding: 18px 20px; }
+    .kpi .lbl { color: var(--muted); font-size: .76rem; text-transform: uppercase; letter-spacing: .06em; }
+    .kpi .val { font-size: 1.75rem; font-weight: 700; margin-top: 6px; }
+    .kpi .note { font-size: .78rem; color: var(--green); margin-top: 5px; }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; margin-bottom: 20px; }
+    .hd { padding: 14px 20px; background: var(--card2); border-bottom: 1px solid var(--border); font-weight: 600; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    .wallet-bar { padding: 16px 20px; display: flex; flex-wrap: wrap; gap: 10px; border-bottom: 1px solid rgba(255,255,255,.06); }
+    input[type="text"] {
+      flex: 1; min-width: 260px; padding: 10px 14px; border-radius: 10px;
+      background: #0a1020; border: 1px solid rgba(255,255,255,.16); color: var(--text); font-family: Consolas, monospace; font-size: .86rem;
+    }
+    .wallet-summary { padding: 14px 20px; display: flex; flex-wrap: wrap; gap: 24px; font-size: .9rem; color: #cbd5e1; }
+    table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+    th, td { text-align: left; padding: 11px 16px; border-bottom: 1px solid rgba(255,255,255,.07); }
+    th { color: var(--muted); font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; background: rgba(255,255,255,.02); }
+    .ok { color: var(--green); font-weight: 700; }
+    .err { color: #f87171; font-weight: 700; }
+    .lessons { padding: 18px 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+    .lesson { background: #0c1222; border: 1px solid rgba(255,255,255,.08); border-radius: 12px; padding: 14px 16px; }
+    .lesson strong { display: block; color: var(--green); font-size: .88rem; margin-bottom: 5px; }
+    .lesson p { color: var(--muted); font-size: .83rem; line-height: 1.48; }
+    footer { text-align: center; color: var(--muted); font-size: .82rem; padding: 12px 0 24px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div>
+        <h1>SolanaPulse</h1>
+        <p class="sub">Zero-dependency Solana RPC health &amp; wallet monitor — pure HTML/JS + Python 3.13 CLI</p>
+      </div>
+      <div class="controls">
+        <button class="net-btn active" id="btnDevnet" onclick="setNet('devnet')">Devnet</button>
+        <button class="net-btn" id="btnMainnet" onclick="setNet('mainnet-beta')">Mainnet-Beta</button>
+        <button class="btn-primary" onclick="refreshAll()">Refresh RPC</button>
+        <button class="net-btn" onclick="exportJson()">Export JSON</button>
+      </div>
+    </div>
+
+    <div class="notice" id="notice"></div>
+
+    <div class="kpis">
+      <div class="kpi"><div class="lbl">Current Slot</div><div class="val" id="kSlot" style="color:var(--green)">—</div><div class="note" id="kNetNote">devnet RPC</div></div>
+      <div class="kpi"><div class="lbl">Epoch Progress</div><div class="val" id="kEpoch" style="color:var(--blue)">—</div><div class="note" id="kEpochPct">Loading...</div></div>
+      <div class="kpi"><div class="lbl">Average TPS</div><div class="val" id="kTps" style="color:var(--purple)">—</div><div class="note">Last 5 samples</div></div>
+      <div class="kpi"><div class="lbl">RPC Latency</div><div class="val" id="kLat" style="color:var(--amber)">—</div><div class="note">Browser round-trip</div></div>
+    </div>
+
+    <section class="panel">
+      <div class="hd">
+        <span>Wallet Balance &amp; Recent Signatures Inspector</span>
+        <span style="font-size:.78rem; color:var(--muted);">Read-only • No wallet connection needed</span>
+      </div>
+      <div class="wallet-bar">
+        <input type="text" id="addrInput" value="11111111111111111111111111111111" placeholder="Enter Solana public key..." />
+        <button class="btn-primary" onclick="inspectWallet()">Inspect Address</button>
+      </div>
+      <div class="wallet-summary" id="walletSummary">
+        <span>Balance: <strong id="wBal">—</strong></span>
+        <span>Lamports: <strong id="wLamp">—</strong></span>
+        <span>Status: <strong id="wStat" style="color:var(--green)">Ready</strong></span>
+      </div>
+      <table>
+        <thead><tr><th>Status</th><th>Time (UTC)</th><th>Slot</th><th>Signature</th></tr></thead>
+        <tbody id="txBody"><tr><td colspan="4" style="color:var(--muted)">Click Inspect Address or Refresh RPC to query Solana JSON-RPC.</td></tr></tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <div class="hd"><span>Build Notes &amp; Lessons Learned (#WinterChallenge #RaceUpdates)</span></div>
+      <div class="lessons">
+        <div class="lesson">
+          <strong>1. Exact Decimal Lamports</strong>
+          <p>Floating-point math corrupts tiny SOL balances. The Python CLI converts integer lamports via <code>Decimal</code> for exact 9-decimal precision.</p>
+        </div>
+        <div class="lesson">
+          <strong>2. HTTP 429 Backoff</strong>
+          <p>Public Solana RPCs throttle bursts aggressively. Adding exponential backoff retries keeps monitoring scripts stable without paid RPC keys.</p>
+        </div>
+        <div class="lesson">
+          <strong>3. Zero Dependencies</strong>
+          <p>Shipping both CLI and Web UI using pure stdlib means any builder can clone and run SolanaPulse in 10 seconds with zero package breakage.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>Built by Dmitry Kvon for Superteam Vietnam Winter Challenge • CLI source: <code>solana_pulse.py</code></footer>
+  </div>
+
+  <script>
+    const RPCS = {
+      "devnet": "https://api.devnet.solana.com",
+      "mainnet-beta": "https://api.mainnet-beta.solana.com"
+    };
+    let net = "devnet";
+    let lastSnapshot = {};
+
+    function setNet(n) {
+      net = n;
+      document.getElementById("btnDevnet").classList.toggle("active", n === "devnet");
+      document.getElementById("btnMainnet").classList.toggle("active", n === "mainnet-beta");
+      document.getElementById("kNetNote").textContent = n + " RPC";
+      refreshAll();
+    }
+
+    function showNotice(msg) {
+      const el = document.getElementById("notice");
+      if (!msg) { el.style.display = "none"; return; }
+      el.textContent = msg;
+      el.style.display = "block";
+    }
+
+    async function rpc(method, params = []) {
+      const t0 = performance.now();
+      const res = await fetch(RPCS[net], {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status} from ${RPCS[net]}`);
+      const data = await res.json();
+      if (data.error) throw new Error(data.error.message || "RPC Error");
+      return { result: data.result, ms: Math.round(performance.now() - t0) };
+    }
+
+    async function refreshHealth() {
+      try {
+        const [slotR, epochR, perfR] = await Promise.all([
+          rpc("getSlot"),
+          rpc("getEpochInfo"),
+          rpc("getRecentPerformanceSamples", [5])
+        ]);
+        const pct = ((epochR.result.slotIndex / Math.max(epochR.result.slotsInEpoch, 1)) * 100).toFixed(2);
+        const samples = perfR.result || [];
+        const tps = samples.length
+          ? Math.round(samples.reduce((s, x) => s + (x.numTransactions / Math.max(x.samplePeriodSecs, 1)), 0) / samples.length)
+          : 0;
+        const lat = Math.round((slotR.ms + epochR.ms) / 2);
+
+        document.getElementById("kSlot").textContent = Number(slotR.result).toLocaleString();
+        document.getElementById("kEpoch").textContent = `Epoch ${epochR.result.epoch}`;
+        document.getElementById("kEpochPct").textContent = `${pct}% complete`;
+        document.getElementById("kTps").textContent = tps.toLocaleString();
+        document.getElementById("kLat").textContent = `${lat} ms`;
+        lastSnapshot.health = { network: net, slot: slotR.result, epoch: epochR.result.epoch, epoch_pct: Number(pct), avg_tps: tps, latency_ms: lat };
+        showNotice("");
+      } catch (e) {
+        showNotice(`Live RPC notice (${e.message}). Public Solana endpoints sometimes rate-limit browser CORS requests — run solana_pulse.py locally for automatic 429 retries.`);
+      }
+    }
+
+    async function inspectWallet() {
+      const addr = (document.getElementById("addrInput").value || "").trim();
+      if (!addr) return;
+      document.getElementById("wStat").textContent = "Querying...";
+      try {
+        const [balR, sigR] = await Promise.all([
+          rpc("getBalance", [addr]),
+          rpc("getSignaturesForAddress", [addr, { limit: 8 }])
+        ]);
+        const lamports = Number(balR.result.value || 0);
+        const sol = (lamports / 1e9).toFixed(6);
+        document.getElementById("wBal").textContent = `${sol} SOL`;
+        document.getElementById("wLamp").textContent = lamports.toLocaleString();
+        document.getElementById("wStat").textContent = "Live OK";
+        const tbody = document.getElementById("txBody");
+        const txs = sigR.result || [];
+        if (!txs.length) {
+          tbody.innerHTML = `<tr><td colspan="4" style="color:var(--muted)">No recent transactions found for this address on ${net}.</td></tr>`;
+        } else {
+          tbody.innerHTML = txs.map(tx => {
+            const dt = tx.blockTime ? new Date(tx.blockTime * 1000).toISOString().replace("T", " ").slice(0, 16) + " UTC" : "pending";
+            const st = tx.err ? `<span class="err">ERR</span>` : `<span class="ok">OK</span>`;
+            const shortSig = tx.signature.slice(0, 22) + "..." + tx.signature.slice(-8);
+            return `<tr><td>${st}</td><td>${dt}</td><td>${Number(tx.slot).toLocaleString()}</td><td style="font-family:Consolas,monospace;color:#cbd5e1;">${shortSig}</td></tr>`;
+          }).join("");
+        }
+        lastSnapshot.wallet = { network: net, address: addr, lamports, sol, recent_txs: txs.length };
+      } catch (e) {
+        document.getElementById("wStat").textContent = "RPC rate-limited / error";
+        showNotice(`Wallet query notice: ${e.message}`);
+      }
+    }
+
+    function refreshAll() { refreshHealth(); inspectWallet(); }
+    function exportJson() {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(lastSnapshot, null, 2)], { type: "application/json" }));
+      a.download = `solanapulse_${net}.json`;
+      a.click();
+    }
+    refreshAll();
+  </script>
+</body>
+</html>
